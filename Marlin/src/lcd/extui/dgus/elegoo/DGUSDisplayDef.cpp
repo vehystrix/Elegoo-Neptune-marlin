@@ -5621,7 +5621,7 @@
             waitway = 3;
             RTS_SndData(1, AUTO_BED_LEVEL_ICON_VP);
             RTS_SndData(ExchangePageBase + 38, ExchangepageAddr);
-            queue.enqueue_now_P(PSTR("G29"));
+            queue.enqueue_now_P(PSTR("G29\nM500"));
             planner.synchronize();
             // Move to 0.1mm from the bed, to offset the 5mm from EVENT_GCODE_AFTER_G29
             // See also

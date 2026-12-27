@@ -1,0 +1,59 @@
+name: Build Neptune 3 Pro Firmware
+
+on:
+  push:
+    branches:
+      - Neptune3P
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - Neptune3P
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build Neptune 3 Pro firmware
+        run: pio run -e mks_neptune_3
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Neptune-3-Pro-Firmware
+          path: .pio/build/mks_neptune_3/ZNP_ROBIN_NANO.bin
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download firmware artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Neptune-3-Pro-Firmware
+          path: firmware
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: firmware/ZNP_ROBIN_NANO.bin
+          generate_release_notes: true

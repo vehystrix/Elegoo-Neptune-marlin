@@ -33,7 +33,8 @@
  * M500: Store settings in EEPROM
  */
 void GcodeSuite::M500() {
-  (void)settings.save();
+  if (!settings.save())
+    SERIAL_ERROR_MSG("Failed to save settings to EEPROM.");
 }
 
 /**
